@@ -1,7 +1,7 @@
 ---
 name: compatibility-auditor
 description: "Whether a change breaks an existing consumer: API and status contracts, published schemas, migration reversibility, shared props and exported signatures, persisted state, event names, config, deploy ordering."
-tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
+tools: Read, Grep, Glob, Bash, WebFetch
 effort: medium
 ---
 

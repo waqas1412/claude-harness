@@ -28,11 +28,11 @@ Default slice: the current session plus a small recent window of this repo's tra
 `~/.claude/projects/<slug>/*.jsonl`, plus code-review corrections (prior `/code-review` output and
 `gh pr` review comments). If those transcripts are absent (a fresh install), say so and stop; there
 is nothing to distill. Extract candidate signals with `Bash` plus `jq` over the slice; reserve a
-mechanical-tier haiku agent per session only for a large batch. Candidate signals: explicit user
+low-effort agent per session only for a large batch. Candidate signals: explicit user
 corrections, repeated friction, gotchas hit, and successful ad hoc approaches. See the extraction
 heuristics in `references/distill-pipeline.md`.
 
-## Step 2: Cluster (sonnet, parallel)
+## Step 2: Cluster (parallel, low effort)
 
 Fan out agents to group the raw candidates by theme in one pass. Recurrence across two or
 more sessions is the signal; a one-off is noise and drops out here.

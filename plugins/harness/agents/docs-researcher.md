@@ -1,7 +1,7 @@
 ---
 name: docs-researcher
 description: "External knowledge from official primary sources: version-correct API usage, idioms, breaking changes and deprecations for this repo's actual dependencies."
-tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
+tools: Read, Grep, Glob, Bash, WebFetch
 effort: medium
 omitClaudeMd: true
 ---

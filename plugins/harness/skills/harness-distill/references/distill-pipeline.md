@@ -34,7 +34,7 @@ Reject if ANY hold:
 - It restates a fact the repo, git history, or an existing rule already records.
 - The skeptic cannot tie it to a specific real mistake or friction with cited evidence.
 
-## Skeptic verifier prompt (Step 3, one per cluster, opus, adversarial)
+## Skeptic verifier prompt (Step 3, one per cluster, high effort, adversarial)
 
 > You are a skeptic. For this candidate learning, decide promote or reject. Ask: would this rule
 > have prevented a real mistake in the cited sessions? Cite the specific session evidence

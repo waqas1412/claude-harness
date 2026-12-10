@@ -1,7 +1,7 @@
 ---
 name: developer-reviewer
 description: "Correctness and test review of a diff: logic bugs, nil/empty/ordering/boundary/timezone, invariants and contracts, test coverage, AGENTS.md and CLAUDE.md compliance."
-tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, LSP
+tools: Read, Grep, Glob, Bash, WebFetch, LSP
 effort: medium
 ---
 

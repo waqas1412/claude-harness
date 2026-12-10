@@ -1,7 +1,7 @@
 ---
 name: system-architect
 description: "Macro structure: where code should live, module boundaries, blast radius, structural cross-component contracts (shape, not timing), fit to repo patterns."
-tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, LSP
+tools: Read, Grep, Glob, Bash, WebFetch, LSP
 effort: medium
 ---
 

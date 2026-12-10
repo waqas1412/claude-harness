@@ -1,7 +1,7 @@
 ---
 name: senior-software-engineer
 description: "Implementation craft: idiomatic code in the repo's primary languages and its conventions for error handling, data access and framework wiring. Advisory; the main loop owns edits."
-tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
+tools: Read, Grep, Glob, Bash, WebFetch
 effort: medium
 ---
 

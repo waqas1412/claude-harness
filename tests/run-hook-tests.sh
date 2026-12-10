@@ -217,6 +217,31 @@ CLAUDE_EGRESS_MARKERS="$QLTMP/absent.txt" \
   run "queryleak: generic tier survives no file"    block-external-query-leaks.sh 2 '{"tool_name":"Bash","tool_input":{"command":"curl \"http://localhost:8080/search?q=/Users/w/x&format=json\""}}'
 rm -rf "$QLTMP"
 
+# block-unverified-git: needs a real repo, a command list, and a stamp from verify-run.sh
+UGTMP="$(mktemp -d)"
+git init -q "$UGTMP/demo" && echo a > "$UGTMP/demo/f" && git -C "$UGTMP/demo" add f \
+  && git -C "$UGTMP/demo" -c user.email=t@t -c user.name=t commit -qm init
+printf 'demo\ttrue\n' > "$UGTMP/pass.tsv"; printf 'demo\tfalse\n' > "$UGTMP/fail.tsv"
+ug() { printf '{"cwd":"%s","tool_input":{"command":"%s"}}' "$1" "$2"; }
+export CLAUDE_VERIFY_COMMANDS="$UGTMP/pass.tsv"
+run "unverified: commit before verify blocks"   block-unverified-git.sh 2 "$(ug "$UGTMP/demo" 'git commit -m x')"
+run "unverified: prose mention passes"          block-unverified-git.sh 0 "$(ug "$UGTMP/demo" 'echo remember to git commit')"
+sh "$HOOKS/verify-run.sh" "$UGTMP/demo" >/dev/null 2>&1
+run "unverified: commit after verify passes"    block-unverified-git.sh 0 "$(ug "$UGTMP/demo" 'git add -A && git commit -m x')"
+echo b > "$UGTMP/demo/g"
+run "unverified: push after new file blocks"    block-unverified-git.sh 2 "$(ug "$UGTMP/demo" 'git push')"
+run "unverified: cd form blocks"                block-unverified-git.sh 2 "$(ug /tmp "cd $UGTMP/demo && git commit -m y")"
+run "unverified: -C form blocks"                block-unverified-git.sh 2 "$(ug /tmp "git -C $UGTMP/demo commit -m y")"
+run "unverified: gh pr create blocks"           block-unverified-git.sh 2 "$(ug "$UGTMP/demo" 'gh pr create --draft')"
+run "unverified: outside a repo passes"         block-unverified-git.sh 0 "$(ug "$UGTMP" 'git commit -m x')"
+CLAUDE_VERIFY_COMMANDS="$UGTMP/fail.tsv" sh "$HOOKS/verify-run.sh" "$UGTMP/demo" >/dev/null 2>&1
+run "unverified: failed verify keeps blocking"  block-unverified-git.sh 2 "$(ug "$UGTMP/demo" 'git commit -m x')"
+sh "$HOOKS/verify-run.sh" "$UGTMP/demo" >/dev/null 2>&1
+run "unverified: re-verified passes"            block-unverified-git.sh 0 "$(ug "$UGTMP/demo" 'git commit -m x')"
+CLAUDE_VERIFY_COMMANDS="$UGTMP/none.tsv" run "unverified: no command list passes" block-unverified-git.sh 0 "$(ug "$UGTMP/demo" 'git commit -m x')"
+unset CLAUDE_VERIFY_COMMANDS
+rm -rf "$UGTMP"
+
 VGTMP="$(mktemp -d)"
 trap 'rm -rf "$VGTMP"' EXIT
 printf 'see `%s` for the wiring\n' "plugins/harness/hooks/hooks.json" > "$VGTMP/good.md"

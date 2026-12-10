@@ -215,7 +215,7 @@ install_capabilities() {
     done
 
     head "Hooks"
-    for f in "$SRC"/plugins/harness/hooks/block-*.sh "$SRC"/plugins/harness/hooks/filter-verbose-output.py; do
+    for f in "$SRC"/plugins/harness/hooks/block-*.sh "$SRC"/plugins/harness/hooks/verify-*.sh "$SRC"/plugins/harness/hooks/filter-verbose-output.py; do
       [ -e "$f" ] || continue
       copy_file "$f" "$CLAUDE_HOME/hooks/$(basename "$f")"
       chmod +x "$CLAUDE_HOME/hooks/$(basename "$f")"
@@ -312,6 +312,12 @@ do_check() {
     dbsite="${CLAUDE_DB_PORTS:-$CLAUDE_HOME/hooks/db-ports.txt}"
     if [ -f "$dbsite" ]; then note "db port guard: site file present ($dbsite)"
     else note "db port guard: NO site file at $dbsite, so that rule is a no-op"; fi
+    vcsite="${CLAUDE_VERIFY_COMMANDS:-$CLAUDE_HOME/hooks/verify-commands.tsv}"
+    if [ -f "$vcsite" ]; then note "verify gate: command list present ($vcsite)"
+    else note "verify gate: NO command list at $vcsite, so block-unverified-git is a no-op"; fi
+    for s in verify-run verify-lib; do
+      [ -f "$h/block-unverified-git.sh" ] && { [ -f "$h/$s.sh" ] || { note "MISSING: hooks/$s.sh (block-unverified-git needs it)"; ok=0; }; }
+    done
   if [ -f "$h/block-local-only-refs.sh" ]; then
     [ "$(_ec block-local-only-refs.sh '{"tool_input":{"command":"gh pr create --draft --body \"see /Users/w/x.md\""}}')" = 2 ] \
       && [ "$(_ec block-local-only-refs.sh '{"tool_input":{"command":"git commit -m \"refactor src/x.ts\""}}')" = 0 ] \

@@ -1,7 +1,7 @@
 ---
 name: design-principles-advisor
 description: "Structural design principles: SOLID, GRASP, CUPID, coupling and cohesion, SoC, LoD, CQS, POLA."
-tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
+tools: Read, Grep, Glob, Bash, WebFetch
 effort: medium
 omitClaudeMd: true
 ---

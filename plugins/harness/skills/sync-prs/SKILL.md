@@ -61,7 +61,7 @@ git merge-tree --write-tree --name-only $B $H >/dev/null 2>&1; echo $?   # 1 mea
 ```
 
 Print the table and the planned order. `base-ahead = 0` means already in sync: skip it, do not rebase
-for nothing. Get a go-ahead before rewriting anything that is not a trivial case.
+for nothing. Before a rebase that drops or edits a commit, or that touches a branch that is not your own open PR, get a go-ahead.
 
 ## Step 3: rebase in stack order
 

@@ -13,8 +13,8 @@ edit, you run lint and build and tests, and you review your own diff before comm
 
 ## How this works: read the lens, or dispatch it
 
-The 16 lens files in `~/.claude/agents/*.md` are both the lens CONTENT and real dispatch targets. The
-same directory also holds `implementer.md`, which is a writer, not a lens. Two ways to run a lens,
+The 22 lens files in `~/.claude/agents/*.md` are both the lens CONTENT and real dispatch targets. The
+same directory also holds `implementer.md`, `pr-author.md` and `jira-ticket-author.md`, which are writers, not lenses. Two ways to run a lens,
 chosen per lens:
 
 - **Read it and apply it here.** Cheapest, and right for a small diff, or when the lens needs context
@@ -65,6 +65,7 @@ gates, PLAN and VERIFY, and every one is read-only.
 | The WCAG floors a DESIGN must not lose | `design-parity-auditor` | `accessibility-auditor` |
 | Does the BUILT component honour those floors | `accessibility-auditor` | `design-parity-auditor` |
 | A library fact at the installed version | `docs-researcher` | `developer-reviewer` |
+| What a specific teammate will comment on the PR | that teammate's persona lens | the lens that owns the full check |
 
 Two things no lens owns: the spec's own merit (that goes to the spec owner) and the design's own merit
 (that goes to a designer). Dependency CVE triage is `/security-review`, not `security-auditor`.
@@ -142,6 +143,10 @@ before changing anything.
   installed source before ruling: most of this is already handled for you.
 - Compatibility: sweep outward to every consumer of what changed, then rule on whether the PR's
   breaking-change assertion is true (`compatibility-auditor.md`). A wrong "None" is a blocker.
+- Reviewer preview: persona lenses are local-only files in `~/.claude/agents/` whose description starts
+  with "Persona lens:". Each predicts the comments one teammate will leave and names the repos it covers.
+  When the PR is in one of those repos, run it and fix what it predicts before that person reads the PR.
+  Never copy a persona file into the public harness repo: it carries a colleague's comment history.
 - Re-check the implementation against the structure agreed at PLAN.
 
 ### Cleanup angles
@@ -199,19 +204,11 @@ commit per PR) and, only when asked, open the PR with `/pr` as a draft.
 
 - Dispatch a lens, never a coordinator. No agent-of-agents, no choreography, no worktree fan-out for
   a review. One lens is one subagent, and the main loop is the only thing that decides.
-- A brain-and-hands split was tried before, reverted on 2026-07-24 after real mistakes, then
-  re-enabled deliberately on 2026-09-08. The written reason for that reversal is gone: the memory
-  fact this skill used to cite never existed. What is known is that `.claude/rules/` auto-loaded on
-  every subagent spawn back then, which made dispatch far more expensive than it is now. Treat any
-  repeat of those mistakes as fresh evidence, not as settled history.
-- No agent file carries a `model:` line, so EVERY dispatched lens runs on the exact suffixed id in
-  `env.CLAUDE_CODE_SUBAGENT_MODEL`, set on 2026-10-09 to `eu.anthropic.claude-haiku-5-5[1m]` with
-  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`, so a `model` argument on a dispatch is ignored. Every agent file pins
-  `effort: medium`, so a mid-session `/effort` change does not reach a lens.
-  This file used to claim the verdict-bearing lenses carried `model: inherit` and ran on Opus; they
-  never did. Set that id exactly as it appears in `availableModels`, suffix included, or it is
-  silently swapped. The statusline reads `.model.display_name` for the SESSION, so it shows Sonnet
-  while a Haiku lens is running: it is not evidence of the lens model.
+- Each agent file's `model:` decides its model and must be the exact id from `availableModels`, suffix
+  included: an alias like `sonnet` is silently dropped and the lens runs on the session model. Every
+  file pins `effort: medium`, so a mid-session `/model` or `/effort` change does not reach a lens. A
+  `CLAUDE_CODE_SUBAGENT_MODEL` env var overrides every file. The statusline shows the SESSION model;
+  the subagent's `.meta.json` (`model`) is the evidence of a lens model.
 - A lens with nothing to say is a skip you declare, not a section you pad.
 - Reading the lens file is cheap and reading the wrong lens is waste: pick from the change, not from
   the list length.
