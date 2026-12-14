@@ -1,6 +1,6 @@
 ---
 name: pr
-description: "Write or draft a minimal GitHub PR title and body: a linked tracker close line, a short what-changed list, and how-to-test steps only when the reviewer has something to run, sized to the PR, in plain words. Use when running gh pr create / gh pr edit or when asked for a PR description."
+description: "Write or draft a minimal GitHub PR title and body: a linked tracker close line, short what's-new and what-changed lists, and how-to-test steps only when the reviewer has something to run, sized to the PR, in plain words. Use when running gh pr create / gh pr edit or when asked for a PR description."
 argument-hint: "[ticket key, or blank to infer from branch]"
 allowed-tools: Read, Grep, Glob, Bash
 ---
@@ -23,25 +23,35 @@ drop the tracker-close line.
 - Must stand alone in history; never "fix", "updates", "phase 1".
 
 ## Body
-The body is written for the next dev or reviewer, in simple everyday words. It is the tracker close line,
-a `## What changed` section, and a `## How to test` section when one helps. Nothing else: no other
-headings, no Screenshots table, no breaking-changes assertion, no notes-for-review.
+The body is written for other readers (the reviewer, the next dev), never as a note to yourself, in
+clear, simple, easy English. It is the tracker close line, an optional size line, then `## What's new`,
+`## What changed` and `## How to test`, each only when it applies (at least one of the first two).
+Nothing else: no other headings, no Screenshots table, no breaking-changes assertion, no notes-for-review.
 
 Size it to the PR each time. Each list has 1 to 3 bullets, never more: a one-idea change gets one
 bullet, and a wider change is grouped to fit in three.
 
-- **What changed**: what's new, like a release note. Each bullet is one thing the reader can check:
-  what a user now sees or can do on screen, or what a reviewer will find in the code, in present tense
-  ("Admins can now filter rooms by floor", "The sync job now skips offline pods instead of failing"),
-  then the why in plain words. One sentence per bullet, about 25 words at most, readable without the
-  diff. Not a log of actions ("Added", "Updated", "Refactored").
+- **What's new**: things that did not exist before: a new endpoint, screen, option, job, or test suite.
+  Say what it is and what it lets someone do ("New `POST /rooms/query` returns each room's floor and
+  capacity").
+- **What changed**: things that already existed and now behave differently, in present tense ("PATCH
+  `/rooms` now refuses bodies over 1 MiB", "The sync job now skips offline pods instead of failing"),
+  then the why in plain words. A refactor with no new surface uses only this section.
+- **Every bullet in either list**: one fact, one sentence, about 20 words, readable without the diff by
+  someone who was not in the room. If a bullet needs a semicolon or a third comma to hold its facts, it
+  is two facts: keep the one the reader needs and drop the other to the commit message. Not a log of
+  actions ("Added", "Updated", "Refactored").
+- **Size line**: when the PR adds more than about 1,000 lines and most of them are tests or generated
+  code, say so in one sentence under the close line, with counts from the diff ("About 4,100 of the 5,222
+  added lines are tests and about 300 are generated sqlc code"), so the reviewer knows what to read.
 - **Group by effect, not by cause**: one bullet per thing the reader will notice, 3 at most. A fix with
   no effect of its own that anyone can see joins the bullet it supports. For a defect, the new behaviour
   comes first, then the cause told as what went wrong for the user ("gaps followed each label's text
   width"), never through a library option, prop or function name. A code-facing bullet may name the
   repo's own component or module the reviewer will open in the diff, never third-party internals.
 - **How to test**: only when the reviewer has something real to do: the page and click path, the
-  command, or the request, plus what they should see. Steps can be 1 to 3 bullets. Drop the
+  command, or the request, plus what they should see. Every path and command is checked against the
+  current head before it goes in. Steps can be 1 to 3 bullets. Drop the
   section when there is nothing to run by hand (a docs, config, rename or CI-only change, or a refactor
   whose proof is the existing tests). Never "lint passed" or "tests green"; those are your checks, not
   their steps.
@@ -92,13 +102,16 @@ Single PR on `DEFAULT_BRANCH`: plain `gh pr create --draft`, no stack.
 ## Gotchas
 - No `.claude/harness/profile.md`: proceeding on guessed tokens instead of running `/harness-init` first leaves `TICKET_PREFIX`/`LINT_CMD` inferred rather than resolved; infer and note it, but prefer generating the profile.
 - Hand-rolling the body from memory instead of reading `references/pr-template.md`, which drifts toward the old format over time.
-- Re-adding `## Summary` / `## Testing` / `## Screenshots` headings out of habit. The only headings are `## What changed` and, when it applies, `## How to test`.
+- Re-adding `## Summary` / `## Testing` / `## Screenshots` headings out of habit. The only headings are `## What's new`, `## What changed` and `## How to test`, each only when it applies.
 - Going past 3 bullets in either list, or padding to a count: splitting one idea into three bullets, or inventing test steps for a change with nothing to try by hand. Write what the PR needs and stop.
 - Filling **How to test** with your own gate results ("lint, build, tests pass"). Give the reviewer steps they can run and what they should see.
 - Padding **What changed** into a file-by-file diff restatement. It states intent and behavior, and stops.
 - Writing **What changed** as an action log ("Added X", "Updated Y", "Refactored Z"). Say what is new from the reader's side: what now works, shows or happens.
 - Self notes leaking in: process history, things tried and reverted, TODOs, "verified locally", references to agents or AI.
 - Letting a bullet run to two sentences or nest sub-bullets. One sentence per bullet, flat list.
+- Packing two or three facts into one bullet with commas and semicolons to stay under the 3-bullet cap. One fact per bullet; drop the minor fact (a log key, a test config move, an internal error type) to the commit message.
+- Putting a new endpoint or screen under What changed, or a changed behaviour under What's new. New surface goes in What's new; existing surface that now behaves differently goes in What changed.
+- A How to test path or command left stale after a commit moved the files. Check every path against the current head.
 - Explaining a fix through the code ("keeps the class the chart library reads the size from", "parsed as local days instead of UTC"). Say what the reader will notice; the mechanism belongs in the commit message.
 - One bullet per cause when the reader sees one effect. Three internal fixes behind one visible change are one bullet.
 - Copying the wording of the brief or the diff. Draft from the before and after a user or reviewer would notice, then check each bullet against it.

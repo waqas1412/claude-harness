@@ -3,9 +3,11 @@
 Read this when actually drafting a ticket. Token values (`TICKET_PREFIX`, `TRACKER`,
 `TRACKER_BROWSE_URL`) come from `.claude/harness/profile.md`. No em dashes.
 
-Everything is in product language a non-engineer can act on, with everyday vocabulary: no identifiers,
-file paths, function names, formulas, library names, or migration numbers. Pick the common word over
-the impressive one. Keep every number, name and behaviour exact.
+Write for a product manager, a QA tester and a developer who were not in the conversation. After one
+read, each must know what the ticket is about, what to expect when it is done, and how to test it.
+Use simple, clear English: short sentences, everyday words, full sentences. No identifiers, file paths,
+function names, formulas, library names, or migration numbers. Name screens and buttons by their label
+on screen. Keep every number, name and behaviour exact.
 
 ## One skeleton, four fillings
 Every type shares the same three-part skeleton. Only the middle section's name and the pair at the end
@@ -14,13 +16,17 @@ change, so a reader who has seen one ticket can read any of them.
 1. **The core issue in two lines.** What is wrong or missing, and who it happens to. No preamble, no
    restating the title.
 2. **A numbered middle**, five steps as the target. Its name depends on the type.
-3. **A pair of results**, one panel each, so the gap between the two is the whole point of the ticket.
+3. **A pair of results**, both as plain text under bold lead-ins, so the gap between the two is the whole
+   point of the ticket.
+
+A task also ends with **How to test**, because its middle lists what changes, not how to check it. For a
+bug and a story the middle already is the test, so write it so QA can follow it as written.
 
 | Type | Middle section | Pair at the end |
 |---|---|---|
 | Bug | Steps to reproduce | Actual result / Expected result |
 | Story, feature | Steps the person takes | Today / After this ships |
-| Task, refactor | What changes | Today / After this ships |
+| Task, refactor | What changes | Today / After this ships, then How to test |
 | Spike, investigation | What to investigate | Open question / What a good answer settles |
 
 Five is a target, not a quota: four or six is fine when the work needs it, but a bug needing ten steps
@@ -91,8 +97,14 @@ TITLE: <Area>: <imperative outcome>
 
 **After this ships**
 - <The wanted state.>
-- <For a refactor: nothing a person can see changes, and here is what proves it.>
-- <What becomes possible or cheaper next.>
+- <For a refactor: nothing a person can see changes.>
+- <What must keep working exactly as it does now.>
+
+**How to test**
+1. <Where to start, and the account or setup that matters.>
+2. <What to do.>
+3. <What to look for, and what counts as a pass.>
+4. <For a refactor: the screens to check still behave exactly as before.>
 ```
 
 ## Spike or investigation
@@ -142,25 +154,22 @@ Publish through the tracker's rich-text format (ADF for Jira), not escaped markd
 
 - **Bold** lead-ins for the middle section and both results. Do NOT use heading nodes; they are too
   heavy for a ticket this short.
-- An ordered list for the middle, a bulleted list for the second half of the pair.
+- An ordered list for the middle and for How to test, a bulleted list for the second half of the pair.
 - Bold the values that carry the point (the units, the states, the numbers) so a skim lands on them.
-- A panel for each half of the pair. Bug: `panelType: "error"` then `"success"`. Story, task and spike:
-  `"info"` then `"success"`.
-
-GOTCHA: the Atlassian MCP tools downconvert the description to markdown on read, even when the read is
-asked for in ADF, and markdown has no panel. So a read-back showing plain bold lead-ins neither proves
-nor disproves that panels landed. The MCP is the only route to Jira, so there is no raw-field fallback:
-ask him to look at the ticket in the browser before claiming either way.
+- No panels of any colour.
+- Whole, plain sentences a new reader can follow without the thread. No shorthand or self-notes.
 
 ## Definition of Ready
-Two lines of core issue. A numbered middle someone else could follow, named for the type. Both halves
+Two lines of core issue. A numbered middle QA could follow as written, named for the type. Both halves
 of the pair present, and the second half also names what must be PRESERVED and anything that must
-happen without a reload. Type and parent named, source of truth linked if there is one, reads without
-the code or its vocabulary, reporter and source thread present when the work came from a report.
-Nothing describes an earlier version of the ticket. No em dashes. Tracker key and links resolve.
+happen without a reload. A task has How to test. A product manager can tell what changes for the user,
+and QA can test it from the ticket alone. Type and parent named, source of truth linked if there is one,
+reads without the code or its vocabulary, reporter and source thread present when the work came from a
+report. Nothing describes an earlier version of the ticket. No em dashes. No panels. Tracker key and
+links resolve.
 
 ## Deliberately skipped (do not re-add)
-Heading nodes; the "As <persona>, I want ... so that ..." formula; a separate acceptance-criteria
+Panels of any colour; heading nodes; the "As <persona>, I want ... so that ..." formula; a separate acceptance-criteria
 checklist (the second half of the pair IS the criteria); a REQUIRED Out-of-scope block; a
 characterization-first plan block; a migrate-then-delete grep-gate block; any history of the ticket's
 own earlier wording; a verification gate listing lint/test/build commands (those still run when the work

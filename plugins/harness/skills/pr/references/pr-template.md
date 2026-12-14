@@ -3,8 +3,9 @@
 Read this when actually authoring a PR. Token values (`TICKET_PREFIX`, `TRACKER_BROWSE_URL`,
 `TRACKER_CLOSE_KEYWORD`) come from `.claude/harness/profile.md`.
 
-The body is written for the next dev or reviewer in simple everyday words: a tracker close line, a
-`## What changed` section and, when the reviewer has something to run, a `## How to test` section.
+The body is written for other readers, never as a self note, in clear, simple, easy English: a tracker
+close line, an optional size line, then `## What's new`, `## What changed` and `## How to test`, each only
+when it applies.
 Nothing else. No other headings, no Screenshots
 table, no breaking-changes assertion, no notes-for-review, no self notes. Verification still runs, its
 results are reported in chat, not in the body.
@@ -13,8 +14,13 @@ results are reported in chat, not in the body.
 ```markdown
 <TRACKER_CLOSE_KEYWORD> [<TICKET-KEY>](<TRACKER_BROWSE_URL><TICKET-KEY>).
 
+<Size line, only when the PR adds over ~1,000 lines and most are tests or generated code: "About N of the M added lines are tests and about K are generated code.">
+
+## What's new
+- <Something that did not exist before (endpoint, screen, option, job, test suite): what it is and what it lets someone do. One fact, one sentence, about 20 words. 3 bullets at most.>
+
 ## What changed
-- <One thing the reader can check: what a user now sees or does on screen, or what a reviewer will find in the code, then why in plain words. One sentence, about 25 words, present tense, never "Added/Updated/Refactored". One bullet per visible effect, 3 at most.>
+- <Something that already existed and now behaves differently, present tense, then why in plain words. One fact, one sentence, about 20 words, never "Added/Updated/Refactored". 3 bullets at most.>
 
 ## How to test
 - <Where to go or what to run, what to do, and what they should see. Split into up to 3 bullets only if the steps need it.>
@@ -39,8 +45,8 @@ so the origin still opens from the top of the body.
 ## Pre-submit checklist
 0. No em dashes in the title, body, or commit message; restructure with commas, colons, parentheses, or periods (en dash in numeric ranges is exempt). Grep the body for the long dash before `gh pr create` / `gh pr edit`.
 1. Title `<type>: <TICKET-KEY> <imperative summary>` (append `!` if breaking; optional module scope); stands alone in history.
-2. Body is the tracker close line, **What changed** and (only when it applies) **How to test**, and nothing else. Each list has 1 to 3 bullets sized to the change, nothing padded.
-3. **What changed** reads as what's new (what now works, shows or happens, in present tense), says why, and reads without the diff (the ticket supplements, never replaces). No action-log verbs like "Added" or "Refactored".
+2. Body is the tracker close line, the size line when it applies, **What's new** and/or **What changed**, and (only when it applies) **How to test**, and nothing else. Each list has 1 to 3 bullets sized to the change, nothing padded.
+3. **What's new** lists only things that did not exist before; **What changed** lists only existing things that now behave differently (present tense); both, says why, and reads without the diff (the ticket supplements, never replaces). No action-log verbs like "Added" or "Refactored".
 3a. **How to test**, when present, gives steps a reviewer can follow and the expected result, not your gate output.
 3b. No self notes: no process history, things tried, TODOs, "verified locally", or mention of agents, tools or AI.
 3c. Each **What changed** bullet passes the subject test: its subject is something a user sees on screen or a reviewer finds in the diff, never a library option, prop, function or internal step. One sentence, about 25 words.
@@ -52,4 +58,4 @@ so the origin still opens from the top of the body.
 8. Tracker close line present when there is a tracker (GitHub `Fixes #` does not close an external tracker; use the tracker's own keyword).
 
 ## Deliberately skipped (do not re-add)
-Section headings beyond `## What changed` and `## How to test`; a fixed bullet count; lint / build / test results in the body (they are reported in chat); a Screenshots or visual-proof table; a standalone breaking-changes assertion; notes-for-review, stacked-on, and follow-up-debt blocks; a "Type of change" checkbox matrix (the conventional-commit type in the title encodes it); AI-authorship disclosure markers (sole author, no Co-Authored-By); per-commit narration headings (split PRs instead); GitHub closing keywords when an external tracker is in use.
+Section headings beyond `## What's new`, `## What changed` and `## How to test`; a fixed bullet count; lint / build / test results in the body (they are reported in chat); a Screenshots or visual-proof table; a standalone breaking-changes assertion; notes-for-review, stacked-on, and follow-up-debt blocks; a "Type of change" checkbox matrix (the conventional-commit type in the title encodes it); AI-authorship disclosure markers (sole author, no Co-Authored-By); per-commit narration headings (split PRs instead); GitHub closing keywords when an external tracker is in use.
