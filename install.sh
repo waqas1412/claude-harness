@@ -6,6 +6,7 @@
 #   - global working-agreements CLAUDE.md  (marker-block merge into ~/.claude/CLAUDE.md)
 #   - settings.json merge                  (model/effort/theme prefs + permission allow-rules + hook wiring)
 #   - advisor agents, skills, hooks        (copied into ~/.claude with timestamped backups)
+#   - per-technology rules                 (global/rules/*.md into ~/.claude/rules, loaded by path)
 #
 # Safe to re-run. Differing files are backed up to <name>.bak.<timestamp> before overwrite.
 #
@@ -17,7 +18,7 @@
 #   ./install.sh --link          symlink agents/skills/hooks to this repo (two-way: edits flow both ways)
 #   ./install.sh --unlink        replace those symlinks with plain copies (freeze the live setup)
 #   ./install.sh --no-memory     skip seeding ~/.claude/memory (use if you manage memory elsewhere)
-#   ./install.sh --no-global     skip the CLAUDE.md + settings merge (sync only agents/skills/hooks)
+#   ./install.sh --no-global     skip the CLAUDE.md, rules and settings merge (sync only agents/skills/hooks)
 #   ./install.sh --uninstall     remove harness files (delegates to uninstall.sh)
 #   ./install.sh -h | --help
 #
@@ -228,6 +229,15 @@ install_capabilities() {
     note "8 hooks: 7 PreToolUse guards (coauthor, pr-reviewer, force-push, md-emdash, workflow-rules, local-only-refs, external-query-leaks) + 1 PostToolUse output filter"
   fi
 
+  if [ "$WITH_GLOBAL" = 1 ]; then
+    head "Rules"
+    for f in "$SRC"/global/rules/*.md; do
+      [ -e "$f" ] || continue
+      copy_file "$f" "$CLAUDE_HOME/rules/$(basename "$f")"
+    done
+    note "$(ls -1 "$SRC"/global/rules/*.md 2>/dev/null | wc -l | tr -d ' ') rule files (each loads only for its own paths; your own rules files are left alone)"
+  fi
+
   if [ "$WITH_MEMORY" = 1 ] && [ "$WITH_GLOBAL" = 1 ]; then
     head "Memory store"
     [ -d "$CLAUDE_HOME/memory-seed" ] && { rm -rf "$CLAUDE_HOME/memory-seed"; note "removed legacy memory-seed/"; } || true
@@ -245,6 +255,12 @@ do_check() {
   head "Validating install at $CLAUDE_HOME"
   [ -f "$CLAUDE_HOME/CLAUDE.md" ] && grep -q '<!-- harness:start -->' "$CLAUDE_HOME/CLAUDE.md" \
     && note "CLAUDE.md managed block present" || { note "MISSING: CLAUDE.md managed block"; ok=0; }
+  local missing_rules=""
+  for f in "$SRC"/global/rules/*.md; do
+    [ -e "$f" ] || continue
+    [ -f "$CLAUDE_HOME/rules/$(basename "$f")" ] || missing_rules="$missing_rules $(basename "$f")"
+  done
+  [ -z "$missing_rules" ] && note "rule files present" || { note "MISSING rules:$missing_rules"; ok=0; }
   if [ -f "$CLAUDE_HOME/settings.json" ]; then
     jq -e . "$CLAUDE_HOME/settings.json" >/dev/null && note "settings.json is valid JSON" || { note "INVALID settings.json"; ok=0; }
     for s in block-coauthor block-pr-reviewer block-force-push block-md-emdash; do

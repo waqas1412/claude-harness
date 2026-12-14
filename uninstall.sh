@@ -20,6 +20,13 @@ for f in "$SRC"/plugins/harness/agents/*.md; do
   [ -f "$t" ] && { mv "$t" "$t.bak.$TS"; note "removed agent $(basename "$f") (backup kept)"; }
 done
 
+# Rules shipped by this package (match by basename; your own rules files are left alone).
+for f in "$SRC"/global/rules/*.md; do
+  [ -e "$f" ] || continue
+  t="$CLAUDE_HOME/rules/$(basename "$f")"
+  [ -f "$t" ] && { mv "$t" "$t.bak.$TS"; note "removed rule $(basename "$f") (backup kept)"; }
+done
+
 # Skills shipped by this package.
 for name in harness-init pr ticket; do
   d="$CLAUDE_HOME/skills/$name"

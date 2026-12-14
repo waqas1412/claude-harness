@@ -68,6 +68,7 @@ From then on, `/pr`, `/ticket`, and the advisor agents read that generated profi
 ## What you get
 
 - **Working agreements** (`global/CLAUDE.md`): always-on rules (single main loop, no em dash, no Co-Authored-By, no PR reviewers, one commit per PR, characterization-tests-first, verify before git ops, and more). Installed as your global `~/.claude/CLAUDE.md`.
+- **Per-technology rules** (`global/rules/`): 19 path-scoped rule files (React, MUI, TypeScript, Next.js and Vite, TanStack Query and forms, frontend tests, Go, Python, SQLAlchemy and Alembic, SQL and dbt, Power BI, AWS CDK, Swift, Kotlin and Android, embedded C, C++ and Qt, Yocto, shell and CI, API contracts). Each line is a do, a don't or a trap taken from the official docs or the library's own source, and each file loads only when Claude touches a matching file, so a Go session never pays for the React rules. Installed into `~/.claude/rules/`; your own rule files there are left alone.
 - **Review lenses** (`plugins/harness/agents/`): 16 read-only PLAN/VERIFY lenses (system-architect, system-designer, developer-reviewer, data-flow-timing-auditor, spec-fidelity-auditor, design-parity-auditor, security-auditor, accessibility-auditor, compatibility-auditor, performance-optimizer, principles-engineer, design-principles-advisor, docs-researcher, senior-software-engineer, plus pr-author and jira-ticket-author). Each is organised by the QUESTION it answers rather than by a technology or job title, so they compose instead of overlapping, and each states which sibling owns what it does not. `/orchestrate` reads them as checklists in the main loop; they are not dispatch targets by default. They defer to the repo's own generated index for stack and conventions, so they work in any codebase.
 - **Skills** (`plugins/harness/skills/`), 9 in total:
   - `/harness-init` scans the current repo and generates its navigation harness (see [The self-adapting part](#the-self-adapting-part)).
@@ -137,6 +138,7 @@ This gives you the agents, skills, and hooks via the plugin system. Plugins cann
 | Skills (all 7) | yes | yes |
 | Hooks | yes (wired into settings.json) | yes (plugin hooks) |
 | Working-agreements CLAUDE.md | yes | no (copy it yourself) |
+| Per-technology rules | yes | no (copy `global/rules/` yourself) |
 | Permission allow-rules and prefs | yes (merged) | no (add yourself) |
 | Memory store seed | yes | no |
 | Self-updating | git pull, re-run install.sh | `/plugin update` |
@@ -187,6 +189,7 @@ claude-harness/
   global/
     CLAUDE.md                      portable working agreements + memory convention
     settings.fragment.json         prefs + permission allow-rules merged into settings.json
+    rules/                         per-technology rules, each scoped by `paths:` frontmatter
     memory/                        seed for the installed ~/.claude/memory store
   plugins/harness/
     .claude-plugin/plugin.json     plugin manifest

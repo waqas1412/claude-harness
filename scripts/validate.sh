@@ -74,6 +74,16 @@ for d in "$SKILLS"/*/; do
   ok "skill $s"
 done
 
+echo "== rules =="
+EMDASH="$(printf '\342\200\224')"
+for f in "$ROOT"/global/rules/*.md; do
+  [ -e "$f" ] || continue
+  r="$(basename "$f")"
+  [ "$(sed -n 1p "$f")" = "---" ] && sed -n '2p' "$f" | grep -q '^paths:' || { err "rule $r: frontmatter must open with paths:"; continue; }
+  awk 'NR>1 && /^---$/ {exit} /^  - "/ {n++} END {exit !(n>0)}' "$f" || { err "rule $r: paths has no globs"; continue; }
+  if grep -q "$EMDASH" "$f"; then err "rule $r: contains an em dash"; else ok "rule $r"; fi
+done
+
 echo "== hooks.json references resolve =="
 for s in $(jq -r '((.hooks.PreToolUse // []) + (.hooks.PostToolUse // [])) | .[].hooks[].command' "$HOOKS/hooks.json" | grep -oE '(block-[a-z-]+\.sh|filter-verbose-output\.py)' | sort -u); do
   [ -f "$HOOKS/$s" ] && ok "hook $s present" || err "hooks.json references missing $s"
