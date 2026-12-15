@@ -67,6 +67,9 @@ stack) live in `.claude/harness/profile.md`, which `/pr` and `/ticket` read. Do 
   Confluence page: `/confluence-writer`. Whatever the shape, carry no history of the artifact's own
   earlier versions (rewriting a stale one states only what is true now), and report verification fresh in
   chat, never in the body.
+- Guidance and notes (memory, CLAUDE.md, rules, skills, agents, repo indexes) state only what is true now:
+  "use X, like this", never "X used to be Y", "since <date>" or "(removed)". When a fact changes, rewrite
+  the line and delete what stopped being true. Version pins on library facts stay. (`reference_memory_convention`)
 
 ## Approvals, secrets, and the shell
 
