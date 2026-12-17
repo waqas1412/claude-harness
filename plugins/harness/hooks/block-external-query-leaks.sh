@@ -1,5 +1,5 @@
 #!/bin/sh
-# PreToolUse (Bash, WebFetch): keep proprietary identifiers out of anything sent to a third party
+# PreToolUse (Bash, WebFetch, WebSearch): keep proprietary identifiers out of anything sent to a third party
 # for lookup. Sibling of block-local-only-refs.sh, which guards the PUBLISH path (commit messages,
 # PR bodies, wiki pages). This one guards the LOOKUP path, a different egress with a different shape:
 # a self-hosted metasearch still forwards the query to Google and Brave, and WebFetch runs the prompt
@@ -8,6 +8,7 @@
 # Bash: the whole command is scanned, but only when it is really a search call.
 # WebFetch: only the PROMPT is scanned, never the url. Fetching a company URL is legitimate; putting
 # repo context in the prompt is what leaks.
+# WebSearch: the whole query is scanned; it goes to Anthropic's search provider.
 #
 # Two tiers of marker, on purpose. The generic ones below are portable and ship with this repo. The
 # identifying ones (company and product names, internal hosts, tracker prefixes) belong to one site,
@@ -56,6 +57,11 @@ case "$tool" in
     scan=$(printf '%s' "$input" | jq -r '.tool_input.prompt // ""')
     [ -z "$scan" ] && exit 0
     what="a WebFetch prompt"
+    ;;
+  WebSearch)
+    scan=$(printf '%s' "$input" | jq -r '.tool_input.query // ""')
+    [ -z "$scan" ] && exit 0
+    what="a WebSearch query"
     ;;
   *) exit 0 ;;
 esac

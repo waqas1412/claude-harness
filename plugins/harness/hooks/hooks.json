@@ -15,7 +15,7 @@
         ]
       },
       {
-        "matcher": "WebFetch",
+        "matcher": "WebFetch|WebSearch",
         "hooks": [
           { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/block-external-query-leaks.sh\"" }
         ]

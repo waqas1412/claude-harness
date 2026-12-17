@@ -139,15 +139,16 @@ Cross-project, any language. The named file holds the evidence and the concrete 
 
 ## Context and cost
 
-Before tuning any setting for cost, read `reference_token_cost_levers` and `reference_bedrock_cost_levers`
-(the measured numbers and cache maths) and `/usage` ("Prompt cache (main)").
+Before tuning any setting for cost, read `reference_token_cost_levers` (the measured numbers
+and cache maths) and `/usage` ("Prompt cache (main)").
 
 - Just-in-time context: grep or glob to the slice and read only that slice, never whole files,
   directories or knowledge bases. Filter or summarize big tool output at the source.
-- The main-loop cache lives 5 minutes and Bash caps at 4, so a longer command goes to the background.
-  While background work runs, wait in the turn with a background until-loop or Monitor rather than ending
-  it, so the cache stays warm.
-- Hold model and effort fixed for a whole task: changing either rebuilds the cached prefix at full price.
+- The main-loop cache lives 1 hour within plan usage (5 minutes once usage credits bill) and Bash caps at
+  4 minutes, so a longer command goes to the background. While it runs, wait in the turn with a background
+  until-loop or Monitor rather than ending it.
+- Hold the model fixed for a whole task: a switch rebuilds the cached prefix at full price. On Opus, Sonnet
+  and Haiku 5.5, a mid-session effort change keeps the cache.
 - Work in chunks (plan, approve with `showClearContextOnPlanAccept`, build, verify; `~/.claude/plans/`
   carries state). At a chunk boundary whose next chunk needs different files, suggest `/clear` or
   `/compact focus on X`; suggest `/rewind` to abandon a bad path. A chain needing sign-off per step

@@ -7,7 +7,7 @@ per-type token counts, the 5m/1h cache-write split and the model. One API respon
 written as several lines (thinking, text, tool call) with the same usage, so each
 response is counted once by message id. Nothing here touches AWS.
 
-Dollars are Anthropic list price. Bedrock rates may differ; if they do, every figure
+Dollars are Anthropic list price. Contracted Enterprise rates may differ; if they do, every figure
 scales by the same factor and the ranking is unchanged. The token counts are exact.
 
   cost-baseline.py                 last 30 days
