@@ -1,5 +1,5 @@
 #!/bin/sh
-# Surfaces the two things that actually drive Bedrock spend and are otherwise invisible:
+# Surfaces the two things that actually drive token spend and are otherwise invisible:
 # how much context is being re-billed every turn, and how long before the cache goes cold.
 # A cold resume at a large context re-writes the whole prefix at the cache write rate.
 set -eu
